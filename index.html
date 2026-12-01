@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>House Plan Gallery</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a family choosing a house
+   IDEA a builder's plan book: blueprint-blue cover, plan sheets inside
+   PICTURE the gallery of renderings itself, opening to full-size plan sheets
+   COLOUR white sheet, blueprint blue #1846a3 leads, amber #f2a900 marks score and top picks
+   TYPE Archivo condensed 800 display + Archivo text
+   LAYOUT laptop: filter rail left, card grid right; phone: title, collapsible filters, one-column cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1322);--ink:light-dark(#0f1a2e,#e8eef9);--mute:light-dark(#53607a,#9fb0cc);--line:light-dark(#dbe2ee,#22324f);--panel:light-dark(#f3f6fb,#111c31);--blue:light-dark(#1846a3,#5b8cff);--blueband:#1846a3;--amber:#f2a900;--chip:light-dark(#e7eefc,#1a2a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--blueband);color:#fff;padding-block:28px 22px;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:24px 24px}
+.hwrap{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+h1{font-stretch:75%;font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.02;letter-spacing:-.02em;margin:0}
+header p{margin:6px 0 0;max-width:62ch;color:#d6e2ff}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font-stretch:75%;font-weight:800;font-size:30px;line-height:1}
+.stat span{font-size:13px;color:#d6e2ff}
+main{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding-block:24px 48px}
+aside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+aside summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+aside summary::-webkit-details-marker{display:none}
+.grp{margin-top:16px}
+.grp>label,.grp>.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+select,input[type=range]{width:100%;font:inherit;font-size:16px}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{accent-color:var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chk{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true],.chk[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.reset{margin-top:18px;width:100%;font:inherit;font-weight:700;padding:10px;border-radius:8px;border:1px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar b{font-size:18px}
+.bar select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;padding:0;transition:border-color .15s,transform .15s}
+.card:hover,.card:focus-visible{border-color:var(--blue);transform:translateY(-2px);outline:none}
+.ph{position:relative;aspect-ratio:16/10;background:#e9edf3;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.rank{position:absolute;top:10px;left:10px;background:var(--blueband);color:#fff;font-weight:800;font-size:13px;border-radius:6px;padding:3px 8px}
+.apt{position:absolute;top:10px;right:10px;background:var(--amber);color:#1b1300;font-weight:700;font-size:12px;border-radius:6px;padding:3px 8px}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cid{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cid strong{font-stretch:75%;font-weight:800;font-size:22px;line-height:1}
+.cid span{font-size:13px;color:var(--mute);white-space:nowrap}
+.nm{color:var(--mute);font-size:14px;line-height:1.35;margin:0}
+.specs{display:grid;grid-template-columns:repeat(4,auto);gap:4px 12px;font-size:13px;color:var(--mute)}
+.specs b{display:block;color:var(--ink);font-size:16px;white-space:nowrap}
+.score{display:flex;align-items:center;gap:10px;margin-top:auto}
+.score .num{font-stretch:75%;font-weight:800;font-size:26px;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums}
+.track{flex:1;height:10px;background:var(--panel);border-radius:5px;display:flex;overflow:hidden;border:1px solid var(--line)}
+.track i{display:block;height:100%}
+.ie{background:var(--blue)}.if{background:var(--amber)}
+.legend{font-size:12px;color:var(--mute);display:flex;gap:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+dialog{border:0;padding:0;border-radius:14px;width:min(1180px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(6,12,24,.7)}
+.dl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.viewer{background:#fff;display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;padding:10px;background:var(--blueband);flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:6px;padding:7px 12px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;min-height:36px}
+.tabs button[aria-selected=true]{background:#fff;color:#1846a3}
+.stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:320px;max-height:calc(100dvh - 90px);overflow:auto}
+.stage img{max-width:100%;max-height:calc(100dvh - 110px);object-fit:contain;display:block;cursor:zoom-in}
+.stage.zoom img{max-width:none;max-height:none;width:180%;cursor:zoom-out}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(15,26,46,.7);color:#fff;font-size:20px;cursor:pointer}
+.nav.l{left:8px}.nav.r{right:8px}
+.info{padding:18px 20px;overflow:auto;max-height:calc(100dvh - 24px)}
+.info h2{font-stretch:75%;font-weight:800;font-size:34px;line-height:1.02;letter-spacing:-.02em;margin:0 0 4px}
+.info .sub{color:var(--mute);margin:0 0 14px}
+.close{float:right;font:inherit;font-size:22px;border:0;background:none;color:var(--ink);cursor:pointer;width:40px;height:40px;margin:-8px -8px 0 0}
+.kv{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+.kv th{text-align:left;font-weight:600;color:var(--mute);padding:6px 10px 6px 0;vertical-align:top;white-space:nowrap}
+.kv td{padding:6px 0;border-top:1px solid var(--line)}
+.kv th{border-top:1px solid var(--line)}
+.bk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:13px;margin:10px 0 14px}
+.bk .t{height:8px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bk .t i{display:block;height:100%}
+.note{background:var(--chip);border-radius:10px;padding:12px 14px;font-size:14px}
+.go{display:inline-block;margin-top:14px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:8px}
+.foot{font-size:13px;color:var(--mute);max-width:1400px;margin:0 auto;padding-bottom:32px}
+.foot a{color:var(--blue)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}.dl{grid-template-columns:minmax(0,1fr)}.stage{min-height:240px}.info{max-height:none}dialog{overflow:auto}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.stats{gap:18px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+[hidden]{display:none!important}
+img{max-width:100%}
+</style>
+</head>
+<body>
+
+
+<header class="pad">
+  <div class="hwrap">
+    <div>
+      <h1>House Plan Gallery</h1>
+      <p>27 two-story plans under about 2,500 heated sq ft with the master upstairs, an office and a basement. Ranked on build economics plus fit to the family brief.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="pad">
+  <aside>
+    <details id="fd" open>
+      <summary>Filters <span id="fcount"></span></summary>
+      <div class="grp"><label for="sf">Max heated sq ft: <span id="sfv"></span></label><input type="range" id="sf" min="1900" max="2550" step="50"></div>
+      <div class="grp"><span class="lbl">Bedrooms (possible)</span><div class="seg" data-k="beds"><button data-v="0">Any</button><button data-v="3">3+</button><button data-v="4">4+</button></div></div>
+      <div class="grp"><span class="lbl">Baths (possible)</span><div class="seg" data-k="baths"><button data-v="0">Any</button><button data-v="3.5">3.5</button></div></div>
+      <div class="grp"><span class="lbl">Garage</span><div class="seg" data-k="gar"><button data-v="any">Any</button><button data-v="3">3-car</button><button data-v="3side">3-car, not tandem</button></div></div>
+      <div class="grp"><label for="bs">Basement apartment</label>
+        <select id="bs"><option value="0">Any basement setup</option><option value="10">Basement in the plan</option><option value="13">Finished lower level drawn</option><option value="17">Apartment or in-law suite drawn</option></select></div>
+      <div class="grp"><span class="lbl">Must have</span><div class="seg" id="feats"></div></div>
+      <div class="grp"><span class="lbl">Plan source</span><div class="seg" data-k="site"><button data-v="any">All</button><button data-v="Architectural Designs">Arch. Designs</button><button data-v="The Plan Collection">Plan Collection</button><button data-v="The House Designers">House Designers</button></div></div>
+      <button class="reset" id="reset">Reset filters</button>
+    </details>
+  </aside>
+  <section>
+    <div class="bar">
+      <b id="count"></b>
+      <div class="legend"><span><i class="ie"></i>Build economics</span><span><i class="if"></i>Fit to brief</span></div>
+      <select id="sort" aria-label="Sort by"><option value="overall">Best overall score</option><option value="econ">Cheapest to build</option><option value="fit">Best fit to brief</option><option value="bp">Best basement apartment</option><option value="sf">Smallest first</option><option value="price">Lowest plan price</option></select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<p class="foot pad">Images and plan details from Architectural Designs, The Plan Collection and The House Designers; open a plan to see the official page and current price. Scores are rough guides: economics rewards stacked floors, a compact footprint, a simple roof and a lower plan price; fit rewards the basement apartment, a 3-car garage, the office and the nice-to-haves. Same data as the <a href="https://docs.google.com/spreadsheets/d/1Yd_6sdKao33uZHH78oEstoN8u5Diw0sMvYauAS8M3G8/edit">House Plan Candidates sheet</a>.</p>
+
+<dialog id="dlg" aria-label="Plan details"><div class="dl">
+  <div class="viewer"><div class="tabs" id="tabs" role="tablist"></div><div class="stage" id="stage"><button class="nav l" id="pv" aria-label="Previous image">‹</button><img id="big" alt=""><button class="nav r" id="nx" aria-label="Next image">›</button></div></div>
+  <div class="info" id="info"></div>
+</div></dialog>
+
+<script>
+{
+const P=[{"id":"61237UT","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/4-bed-traditional-house-plan-under-2200-square-feet-with-home-office-and-expansion-possibilities-61237ut","name":"Traditional, long rectangle","sf":2353,"main":1153,"upper":1200,"beds":"4 to 6","bedsMin":4.0,"bedsMax":6.0,"baths":"2.5 to 3.5","bathsMax":3.5,"garage":"3 car, front entry","cars":3,"garSf":744,"w":72,"dp":34,"pitch":6,"bsmt":"Basement std. Optional finished lower level (1,200 sf)","bp":13,"gp":8,"op":8,"extras":"4 beds, optional 3.5 baths, mudroom","xp":7,"price":1250,"notes":"Very simple 72x34 rectangle with a 6/12 roof. Wide lot needed.","overall":71.2,"econ":35.2,"fit":36,"floors":3,"f":["4bed","35bath","mud"],"ext":"webp"},{"id":"61384UT","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/exclusive-northwest-home-plan-with-home-office-and-optional-lower-level-61384ut","name":"Northwest, optional lower level","sf":2437,"main":1289,"upper":1184,"beds":"Up to 6 (with lower level)","bedsMin":6.0,"bedsMax":6.0,"baths":"3.5","bathsMax":3.5,"garage":"2 or 3 car, side/front entry","cars":3,"garSf":891,"w":61,"dp":47,"pitch":6,"bsmt":"Basement std. Optional finished lower level (1,029 sf)","bp":13,"gp":7,"op":8,"extras":"4+ beds, 3.5 baths, mudroom, walk-in pantry, upstairs laundry","xp":9,"price":1250,"notes":"Simple 6/12 roof and well-stacked floors. Same designer as 61265UT, so the apartment layout could be adapted.","overall":70.2,"econ":33.2,"fit":37,"floors":3,"f":["4bed","35bath","mud","pantry","laundryup","g3opt"],"ext":"webp"},{"id":"61265UT","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/4-bed-northwest-house-plan-with-lower-level-apartment-61265ut","name":"Northwest, lower-level apartment","sf":2439,"main":1123,"upper":1316,"beds":"4","bedsMin":4.0,"bedsMax":4.0,"baths":"2.5","bathsMax":2.5,"garage":"2 or 3 car, front or side entry","cars":3,"garSf":971,"w":63.17,"dp":47.5,"pitch":7,"bsmt":"Basement std. Optional lower level (1,258 sf) drawn as a 2-bed apartment with its own exterior entrance","bp":20,"gp":7,"op":6,"extras":"4 beds, mudroom, walk-in pantry, upstairs laundry","xp":7,"price":1250,"notes":"Closest match to the full brief: the basement apartment is already designed. Upper floor slightly larger than main. Office is a media room off the foyer.","overall":67.9,"econ":27.9,"fit":40,"floors":3,"f":["apt","walkout","4bed","mud","pantry","laundryup","g3opt"],"ext":"webp"},{"id":"270125AF","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/charming-modern-farmhouse-house-plan-with-2-car-garage-and-flexible-living-270125af","name":"Modern farmhouse, 2 car, basement in-law suite","sf":1961,"main":886,"upper":1075,"beds":"3 to 4","bedsMin":3.0,"bedsMax":4.0,"baths":"2.5 to 3.5","bathsMax":3.5,"garage":"2 car, front entry","cars":2,"garSf":"","w":29.5,"dp":54.92,"pitch":5,"bsmt":"Basement std. Optional lower level (888 sf) drawn as an in-law suite","bp":17,"gp":4,"op":2,"extras":"Optional 4th bed and 3.5 baths, mudroom, upstairs laundry","xp":7,"price":1395,"notes":"Basement suite already drawn but only 2-car and no office (4th bedroom would be the office). Narrow 30 ft lot.","overall":67.5,"econ":37.5,"fit":30,"floors":3,"f":["apt","walkout","4bed","35bath","mud","laundryup"],"ext":"webp"},{"id":"120-2543","site":"The Plan Collection","url":"https://www.theplancollection.com/house-plans/plan-2377-square-feet-4-bedroom-3-5-bathroom-country-style-30667","name":"Country, compact box","sf":2377,"main":1095,"upper":1282,"beds":"4","bedsMin":4.0,"bedsMax":4.0,"baths":"3.5","bathsMax":3.5,"garage":"3 car, front entry","cars":3,"garSf":724,"w":50,"dp":40,"pitch":8,"bsmt":"Basement is a $295 foundation option","bp":8,"gp":8,"op":8,"extras":"4 beds, 3.5 baths, mudroom, upstairs laundry","xp":7,"price":1305,"notes":"Most compact footprint here (50x40), so foundation and roof are small for the area.","overall":67.4,"econ":36.4,"fit":31,"floors":3,"f":["4bed","35bath","mud","laundryup"],"ext":"webp"},{"id":"42682DB","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/traditional-2-story-house-plan-with-pocket-office-and-flex-room-42682db","name":"Traditional (also 42683DB Northwest, 42684DB Craftsman; TPC 120-2706)","sf":2373,"main":1210,"upper":1163,"beds":"4","bedsMin":4.0,"bedsMax":4.0,"baths":"3.5","bathsMax":3.5,"garage":"3 car, front entry","cars":3,"garSf":714,"w":48,"dp":58,"pitch":6,"bsmt":"Basement std","bp":10,"gp":8,"op":6,"extras":"4 beds, 3.5 baths, flex room, mudroom, walk-in pantry, upstairs laundry","xp":11,"price":1305,"notes":"Hits nearly every optional item. Compact 48 ft width, 6/12 roof. Office is a pocket office; flex room could be a full office.","overall":66.8,"econ":31.8,"fit":35,"floors":2,"f":["4bed","35bath","mud","pantry","flex","laundryup"],"ext":"webp"},{"id":"69487AM","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/open-floor-plan-69487am","name":"Compact walkout with drive-under garage (also 69488AM)","sf":2109,"main":1028,"upper":955,"beds":"3 to 4","bedsMin":3.0,"bedsMax":4.0,"baths":"2.5 to 3.5","bathsMax":3.5,"garage":"3 car drive-under, rear entry","cars":3,"garSf":0,"w":36.5,"dp":39.5,"pitch":"","bsmt":"Walkout std; garage sits in the basement, leaving ~400 sf finishable","bp":12,"gp":9,"op":6,"extras":"Bonus room (4th bed), optional 3.5 baths, mudroom, workshop","xp":10,"price":1801,"notes":"Tiny 36x40 footprint but the garage takes most of the basement, so the apartment would be very tight. Needs a sloped lot.","overall":66.4,"econ":29.4,"fit":37,"floors":3,"f":["walkout","4bed","35bath","mud","flex","gym"],"ext":"webp"},{"id":"187-1134","site":"The Plan Collection","url":"https://www.theplancollection.com/house-plans/plan-2176-square-feet-3-bedroom-2-5-bathroom-contemporary-style-31220","name":"Contemporary","sf":2176,"main":1131,"upper":1045,"beds":"3 to 5","bedsMin":3.0,"bedsMax":5.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, front/rear entry","cars":3,"garSf":"","w":59,"dp":41,"pitch":5,"bsmt":"Basement std (1,219 sf)","bp":10,"gp":8,"op":8,"extras":"Up to 5 beds","xp":3,"price":1250,"notes":"Low roof pitch, good stacking. Confirm mudroom and pantry on the floor plan.","overall":66.1,"econ":37.1,"fit":29,"floors":3,"f":["4bed"],"ext":"webp"},{"id":"61247UT","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/3-bed-traditional-house-plan-with-home-office-and-an-optionally-finished-lower-level-61247ut","name":"Traditional, unfinished lower level + workshop","sf":2331,"main":1183,"upper":1148,"beds":"3 to 4","bedsMin":3.0,"bedsMax":4.0,"baths":"2.5 to 3.5","bathsMax":3.5,"garage":"3 car, front entry","cars":3,"garSf":524,"w":51,"dp":56.67,"pitch":9,"bsmt":"Basement std (1,170 sf unfinished) plus 303 sf workshop","bp":13,"gp":8,"op":8,"extras":"Optional 4th bed and 3.5 baths, loft, mudroom, walk-in pantry, workshop (gym)","xp":12,"price":1250,"notes":"Near-equal floors stack well. Workshop room works as a gym. Steeper 9/12 roof. Garage area listed small (524 sf), confirm 3rd bay size.","overall":66.0,"econ":25.0,"fit":41,"floors":3,"f":["4bed","35bath","mud","pantry","flex","gym"],"ext":"webp"},{"id":"370016SEN","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/4-bedroom-new-american-home-plan-with-two-story-great-room-370016sen","name":"New American, tandem garage","sf":2381,"main":1100,"upper":1281,"beds":"3 to 4","bedsMin":3.0,"bedsMax":4.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car tandem","cars":3,"garSf":874,"w":44,"dp":49,"pitch":6,"bsmt":"Crawl std; basement needs a modification","bp":3,"gp":7,"op":8,"extras":"Optional 4th bed, flex room, mudroom, walk-in pantry, upstairs laundry","xp":9,"price":1145,"notes":"Lowest plan price. Two-story great room uses volume, not floor area. Basement must be added by modification.","overall":65.6,"econ":38.6,"fit":27,"floors":2,"f":["4bed","mud","pantry","flex","laundryup","tandem"],"ext":"webp"},{"id":"490050NAH","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/craftsman-farmhouse-plan-with-3-car-garage-and-an-upstairs-office-490050nah","name":"Craftsman farmhouse, room over garage","sf":2449,"main":960,"upper":1489,"beds":"3 to 5","bedsMin":3.0,"bedsMax":5.0,"baths":"2.5 to 3.5","bathsMax":3.5,"garage":"3 car, front entry","cars":3,"garSf":909,"w":55.5,"dp":47,"pitch":"","bsmt":"Crawl/slab std; walkout basement option. Optional lower level (1,067 sf)","bp":15,"gp":10,"op":8,"extras":"4-5 beds, 3.5 baths, mudroom, walk-in pantry, upstairs laundry","xp":9,"price":1500,"notes":"Upper floor extends over the garage, the cheap square footage Jack mentioned. Basement must be ordered as the walkout option.","overall":65.4,"econ":23.4,"fit":42,"floors":3,"f":["walkout","4bed","35bath","mud","pantry","laundryup","gym"],"ext":"webp"},{"id":"64427SC","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/open-layout-european-house-plan-64427sc","name":"European (also TPC 194-1002)","sf":2400,"main":1123,"upper":1277,"beds":"3 to 4","bedsMin":3.0,"bedsMax":4.0,"baths":"2.5 to 3.5","bathsMax":3.5,"garage":"3 car, ~1,087 sf garage","cars":3,"garSf":1087,"w":50,"dp":60,"pitch":12,"bsmt":"Basement std (1,043 sf). Optional lower level (879 sf)","bp":13,"gp":10,"op":8,"extras":"Optional 4th bed and 3.5 baths, mudroom, walk-in pantry, upstairs laundry","xp":9,"price":1595,"notes":"Big garage (gym room). 12/12 roof and stucco/stone add cost.","overall":65.1,"econ":25.1,"fit":40,"floors":3,"f":["4bed","35bath","mud","pantry","laundryup"],"ext":"webp"},{"id":"120-2735","site":"The Plan Collection","url":"https://www.theplancollection.com/house-plans/plan-2198-square-feet-4-bedroom-2-5-bathroom-traditional-style-33227","name":"Traditional, pocket office","sf":2198,"main":1079,"upper":1119,"beds":"4","bedsMin":4.0,"bedsMax":4.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, ~800 sf","cars":3,"garSf":800,"w":48,"dp":58,"pitch":6,"bsmt":"Basement std","bp":10,"gp":9,"op":6,"extras":"4 beds, mudroom, walk-in pantry, upstairs laundry","xp":7,"price":1305,"notes":"Same designer as 42682DB. Deep garage. Pocket office.","overall":64.8,"econ":32.8,"fit":32,"floors":2,"f":["4bed","mud","pantry","laundryup"],"ext":"webp"},{"id":"13083","site":"The House Designers","url":"https://www.thehousedesigners.com/plan/2-story-craftsman-2256-square-feet-3-bedrooms-2.5-bathrooms-all-beds-upstairs-13083/","name":"Firestone Craftsman","sf":2256,"main":1195,"upper":1061,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car tandem with workshop","cars":3,"garSf":765,"w":42,"dp":61,"pitch":8,"bsmt":"Basement plan included (1,195 sf)","bp":13,"gp":9,"op":6,"extras":"Mudroom, walk-in pantry, workshop space","xp":5,"price":1864,"notes":"Tandem bay with workshop is a natural gym spot. Den used as office.","overall":63.5,"econ":30.5,"fit":33,"floors":3,"f":["mud","pantry","gym","tandem"],"ext":"webp"},{"id":"42290DB","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/narrow-lot-craftsman-with-optional-bed-layout-42290db","name":"Narrow-lot Craftsman (also TPC 120-2260)","sf":1994,"main":1036,"upper":958,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car tandem","cars":3,"garSf":751,"w":41,"dp":52,"pitch":8,"bsmt":"Basement std","bp":10,"gp":7,"op":6,"extras":"Flex area, upstairs laundry","xp":2,"price":1255,"notes":"Small and well stacked. Few extras.","overall":63.1,"econ":38.1,"fit":25,"floors":2,"f":["flex","laundryup","tandem"],"ext":"webp"},{"id":"623186DJ","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/3-bed-farmhouse-plan-with-3-car-garage-with-large-upstairs-storage-area-623186dj","name":"Farmhouse, upstairs storage","sf":1867,"main":1050,"upper":817,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, side entry, storage room upstairs","cars":3,"garSf":807,"w":67.33,"dp":34.67,"pitch":10,"bsmt":"Basement std","bp":10,"gp":10,"op":6,"extras":"Mudroom, upstairs storage area, his and hers closets","xp":3,"price":1499,"notes":"Smallest plan here, so lowest total build cost. Storage space could become gym space. Steeper 10/12 roof.","overall":61.4,"econ":32.4,"fit":29,"floors":2,"f":["mud","gym"],"ext":"webp"},{"id":"9375","site":"The House Designers","url":"https://www.thehousedesigners.com/plan/2-story-modern-2191-square-feet-3-bedroom-extra-large-garage-9375/","name":"Larkin modern, extra-large garage","sf":2191,"main":1249,"upper":942,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car tandem, extra-large (RV/motorcycle)","cars":3,"garSf":692,"w":42,"dp":64,"pitch":4,"bsmt":"Lower floor (1,244 sf) included","bp":13,"gp":9,"op":6,"extras":"Laundry doubles as mudroom, oversized garage","xp":3,"price":1864,"notes":"Low 4/12 roof. Extra-large garage fits weights and a squat rack.","overall":60.5,"econ":29.5,"fit":31,"floors":3,"f":["mud","gym","tandem"],"ext":"webp"},{"id":"62525DJ","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/traditional-home-plan-with-flex-room-62525dj","name":"Traditional","sf":2251,"main":1055,"upper":1196,"beds":"4","bedsMin":4.0,"bedsMax":4.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, front entry","cars":3,"garSf":839,"w":57.67,"dp":46.17,"pitch":6,"bsmt":"Basement std","bp":10,"gp":8,"op":4,"extras":"4 beds, flex room, walk-in pantry","xp":7,"price":1599,"notes":"Office would be the flex space at the front of the great room, not a closed room.","overall":60.5,"econ":31.5,"fit":29,"floors":2,"f":["4bed","pantry","flex"],"ext":"webp"},{"id":"42608DB","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/4-bed-new-american-house-plan-with-upstairs-laundry-42608db","name":"New American","sf":2505,"main":1297,"upper":1208,"beds":"4","bedsMin":4.0,"bedsMax":4.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, front entry","cars":3,"garSf":740,"w":52.33,"dp":67.33,"pitch":6,"bsmt":"Basement std","bp":10,"gp":8,"op":6,"extras":"4 beds, flex room, mudroom, walk-in pantry, upstairs laundry","xp":9,"price":1355,"notes":"5 sf over the 2,500 limit. Deep 67 ft footprint.","overall":59.8,"econ":26.8,"fit":33,"floors":2,"f":["4bed","mud","pantry","flex","laundryup"],"ext":"webp"},{"id":"147-1153","site":"The Plan Collection","url":"https://www.theplancollection.com/house-plans/home-plan-29096","name":"Country","sf":2443,"main":1132,"upper":1309,"beds":"4","bedsMin":4.0,"bedsMax":4.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, front entry","cars":3,"garSf":684,"w":58,"dp":43,"pitch":8,"bsmt":"Basement std","bp":10,"gp":8,"op":8,"extras":"4 beds, upstairs laundry","xp":3,"price":1097,"notes":"Low plan price. Limited detail on site; check floor plan for pantry and mudroom.","overall":59.2,"econ":30.2,"fit":29,"floors":2,"f":["4bed","laundryup"],"ext":"webp"},{"id":"62723DJ","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/3-bed-mediterranean-style-house-plan-with-2nd-level-laundry-62723dj","name":"Mediterranean, 3-bed sister of 62727DJ","sf":2217,"main":1023,"upper":1194,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car (2-car + 1-car courtyard)","cars":3,"garSf":839,"w":42,"dp":63.67,"pitch":4,"bsmt":"Basement std","bp":10,"gp":8,"op":6,"extras":"Mudroom, walk-in pantry, master sitting area, upstairs laundry","xp":4,"price":1599,"notes":"Low 4/12 roof. 4-bed version is 62727DJ (2,417 sf).","overall":58.9,"econ":30.9,"fit":28,"floors":2,"f":["mud","pantry","laundryup"],"ext":"webp"},{"id":"14951RK","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/two-story-craftsman-house-plan-with-loft-2216-sq-ft-14951rk","name":"Craftsman with loft (family: 14950RK, 14952RK, 14961-63RK)","sf":2216,"main":1145,"upper":1071,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"2.5","bathsMax":2.5,"garage":"2 car std, 3 car option","cars":3,"garSf":452,"w":40,"dp":52,"pitch":6,"bsmt":"Crawl std; basement needs a modification","bp":3,"gp":7,"op":8,"extras":"Loft, flex room, mudroom, walk-in pantry, laundry off master","xp":8,"price":2050,"notes":"Very compact 40x52 box. Highest plan price. 3rd bay is an option.","overall":58.7,"econ":32.7,"fit":26,"floors":2,"f":["mud","pantry","flex","g3opt"],"ext":"webp"},{"id":"168-1118","site":"The Plan Collection","url":"https://www.theplancollection.com/house-plans/plan-2456-square-feet-3-bedroom-2-5-bathroom-craftsman-style-27191","name":"Craftsman, rear-entry garage","sf":2456,"main":1340,"upper":1116,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, rear entry","cars":3,"garSf":"","w":62.67,"dp":32,"pitch":8,"bsmt":"Basement std","bp":10,"gp":8,"op":8,"extras":"Mudroom","xp":2,"price":1600,"notes":"Long simple rectangle. Rear-entry garage needs a longer driveway.","overall":58.3,"econ":30.3,"fit":28,"floors":2,"f":["mud"],"ext":"webp"},{"id":"14967RK","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/two-story-3-bedroom-farmhouse-plan-with-home-office-2132-sq-ft-14967rk","name":"Farmhouse, every bedroom has a bath (also 14968RK, 14969RK)","sf":2132,"main":1061,"upper":1071,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"3.5","bathsMax":3.5,"garage":"2 car std, 3 car option","cars":3,"garSf":452,"w":40,"dp":54,"pitch":6,"bsmt":"Crawl std; basement needs a modification","bp":3,"gp":7,"op":8,"extras":"3.5 baths, mudroom, walk-in pantry, upstairs laundry","xp":6,"price":2050,"notes":"Floors nearly identical in size. Basement and 3rd bay both need options.","overall":55.8,"econ":31.8,"fit":24,"floors":2,"f":["35bath","mud","pantry","laundryup","g3opt"],"ext":"webp"},{"id":"62798DJ","site":"Architectural Designs","url":"https://www.architecturaldesigns.com/house-plans/modern-farmhouse-plan-with-two-separate-garages-62798dj","name":"Modern farmhouse, two garages","sf":2417,"main":1023,"upper":1394,"beds":"4","bedsMin":4.0,"bedsMax":4.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car (2-car + 1-car courtyard)","cars":3,"garSf":839,"w":42,"dp":64,"pitch":"","bsmt":"Basement std","bp":10,"gp":8,"op":6,"extras":"4 beds, mudroom, walk-in pantry, upstairs laundry","xp":7,"price":1699,"notes":"Upper floor bigger than main (overhangs). Split garages add walls and roof.","overall":55.1,"econ":24.1,"fit":31,"floors":2,"f":["4bed","mud","pantry","laundryup"],"ext":"webp"},{"id":"161-1223","site":"The Plan Collection","url":"https://www.theplancollection.com/house-plans/plan-2388-square-feet-4-bedroom-2-5-bathroom-traditional-style-33533","name":"Traditional","sf":2388,"main":1252,"upper":1136,"beds":"3 + office (listed as 4)","bedsMin":3.0,"bedsMax":4.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, ~806 sf","cars":3,"garSf":806,"w":60,"dp":54,"pitch":8,"bsmt":"Basement std (1,252 sf)","bp":10,"gp":9,"op":8,"extras":"Upstairs laundry","xp":0,"price":1550,"notes":"The listed 4th bedroom is the office.","overall":52.8,"econ":25.8,"fit":27,"floors":2,"f":["laundryup"],"ext":"webp"},{"id":"2560","site":"The House Designers","url":"https://www.thehousedesigners.com/plan/2-story-traditional-2200-square-feet-3-bedrooms-2.5-bathrooms-all-bedrooms-upstairs-2560/","name":"Barnet traditional","sf":2200,"main":1256,"upper":944,"beds":"3","bedsMin":3.0,"bedsMax":3.0,"baths":"2.5","bathsMax":2.5,"garage":"3 car, front entry","cars":3,"garSf":710,"w":50,"dp":50,"pitch":10,"bsmt":"Basement is a foundation option","bp":8,"gp":8,"op":6,"extras":"Built-in desk at garage entry","xp":0,"price":1816,"notes":"Square 50x50 footprint. Steeper stick-framed roof.","overall":49.8,"econ":27.8,"fit":22,"floors":2,"f":[],"ext":"webp"}];
+const FEATS=[['apt','Apartment drawn'],['walkout','Walkout'],['4bed','4 beds'],['35bath','3.5 baths'],['mud','Mudroom'],['pantry','Walk-in pantry'],['flex','Loft / flex'],['laundryup','Laundry upstairs'],['gym','Gym / workshop space']];
+const DEF={sf:2550,beds:'0',baths:'0',gar:'any',bs:'0',site:'any',feats:[],sort:'overall'};
+let st=JSON.parse(JSON.stringify(DEF));
+try{const s=JSON.parse(localStorage.getItem('hpg')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const rank={};[...P].sort((a,b)=>b.overall-a.overall).forEach((p,i)=>rank[p.id]=i+1);
+const imgs=p=>{const a=[['Rendering',`img/${p.id}-render.webp`]];const n=['Main floor','Upper floor','Lower level'];for(let i=1;i<=p.floors;i++)a.push([n[i-1],`img/${p.id}-f${i}.webp`]);return a};
+const short={'Architectural Designs':'Architectural Designs','The Plan Collection':'The Plan Collection','The House Designers':'The House Designers'};
+$('stats').innerHTML=[[P.length,'plans'],[P.filter(p=>p.f.includes('apt')).length,'with apartment drawn'],[P.filter(p=>p.cars===3).length,'with 3-car garage']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+$('feats').innerHTML=FEATS.map(([k,l])=>`<button class="chk" data-f="${k}">${l}</button>`).join('');
+function pass(p){
+  if(p.sf>st.sf)return false;
+  if(p.bedsMax<+st.beds)return false;
+  if(p.bathsMax<+st.baths)return false;
+  if(st.gar==='3'&&p.cars<3&&!p.f.includes('g3opt'))return false;
+  if(st.gar==='3side'&&(p.cars<3&&!p.f.includes('g3opt')||p.f.includes('tandem')))return false;
+  if(p.bp<+st.bs)return false;
+  if(st.site!=='any'&&p.site!==st.site)return false;
+  return st.feats.every(f=>p.f.includes(f));
+}
+function render(){
+  try{localStorage.setItem('hpg',JSON.stringify(st))}catch(e){}
+  $('sf').value=st.sf;$('sfv').textContent=st.sf>=2550?'any':fmt(st.sf);$('bs').value=st.bs;$('sort').value=st.sort;
+  document.querySelectorAll('.seg[data-k] button').forEach(b=>b.setAttribute('aria-pressed',st[b.parentNode.dataset.k]===b.dataset.v));
+  document.querySelectorAll('#feats button').forEach(b=>b.setAttribute('aria-pressed',st.feats.includes(b.dataset.f)));
+  const k=st.sort,asc=k==='sf'||k==='price';
+  const L=P.filter(pass).sort((a,b)=>asc?a[k]-b[k]:b[k]-a[k]||b.overall-a.overall);
+  $('count').textContent=`${L.length} of ${P.length} plans`;
+  const nf=Object.keys(DEF).filter(x=>x!=='sort'&&JSON.stringify(st[x])!==JSON.stringify(DEF[x])).length;
+  $('fcount').textContent=nf?`${nf} on`:'';
+  $('grid').innerHTML=L.length?L.map(p=>`<button class="card" data-id="${esc(p.id)}" aria-label="Open plan ${esc(p.id)}">
+    <div class="ph"><img loading="lazy" src="img/${esc(p.id)}-render.webp" alt="Rendering of plan ${esc(p.id)}"><span class="rank">#${rank[p.id]}</span>${p.f.includes('apt')?'<span class="apt">Apartment drawn</span>':''}</div>
+    <div class="cb"><div class="cid"><strong>${esc(p.id)}</strong><span>${esc(short[p.site]||p.site)}</span></div>
+    <p class="nm">${esc(p.name)}</p>
+    <div class="specs"><div><b>${fmt(p.sf)}</b>sq ft</div><div><b>${esc(p.bedsMax===p.bedsMin?p.bedsMin:p.bedsMin+'–'+p.bedsMax)}</b>beds</div><div><b>${esc(p.bathsMax)}</b>baths max</div><div><b>${p.f.includes('g3opt')?'2/3':p.cars}-car</b>garage</div></div>
+    <div class="score"><span class="num">${p.overall.toFixed(1)}</span><span class="track" title="Economics ${p.econ} + fit ${p.fit}"><i class="ie" style="width:${p.econ}%"></i><i class="if" style="width:${p.fit}%"></i></span></div></div></button>`).join(''):'<div class="empty">No plans match all of these filters. Try loosening one, or reset.</div>';
+}
+let cur=null,ci=0;
+function show(){
+  const a=imgs(cur);ci=(ci+a.length)%a.length;
+  $('big').src=a[ci][1];$('big').alt=`${a[ci][0]}, plan ${cur.id}`;$('stage').classList.remove('zoom');
+  $('tabs').innerHTML=a.map(([l],i)=>`<button role="tab" aria-selected="${i===ci}" data-i="${i}">${l}</button>`).join('');
+}
+function open(id){
+  cur=P.find(p=>p.id===id);if(!cur)return;ci=0;show();
+  const p=cur,bars=[['Basement',p.bp,20],['Garage',p.gp,10],['Office',p.op,8],['Nice-to-haves',p.xp,12]];
+  $('info').innerHTML=`<button class="close" id="cl" aria-label="Close">×</button>
+  <h2>${esc(p.id)}</h2><p class="sub">${esc(p.name)} · ${esc(p.site)} · rank #${rank[p.id]}</p>
+  <div class="score"><span class="num">${p.overall.toFixed(1)}</span><span class="track"><i class="ie" style="width:${p.econ}%"></i><i class="if" style="width:${p.fit}%"></i></span></div>
+  <div class="legend" style="margin-top:6px"><span><i class="ie"></i>Economics ${p.econ} / 50</span><span><i class="if"></i>Fit ${p.fit} / 50</span></div>
+  <div class="bk">${bars.map(([l,v,m])=>`<span>${l}</span><span class="t"><i style="width:${v/m*100}%;background:var(--amber)"></i></span><span>${v}/${m}</span>`).join('')}</div>
+  <div class="note">${esc(p.notes)}</div>
+  <table class="kv"><tr><th>Heated</th><td>${fmt(p.sf)} sq ft (main ${fmt(p.main)}, upper ${fmt(p.upper)})</td></tr>
+  <tr><th>Beds / baths</th><td>${esc(p.beds)} beds, ${esc(p.baths)} baths</td></tr>
+  <tr><th>Garage</th><td>${esc(p.garage)}${p.garSf?`, ${fmt(p.garSf)} sq ft`:''}</td></tr>
+  <tr><th>Basement</th><td>${esc(p.bsmt)}</td></tr>
+  <tr><th>Extras</th><td>${esc(p.extras)}</td></tr>
+  <tr><th>Footprint</th><td>${p.w&&p.dp?`${esc(p.w)}′ wide × ${esc(p.dp)}′ deep`:'n/a'}${p.pitch?`, ${esc(p.pitch)}/12 roof`:''}</td></tr>
+  <tr><th>Plan price</th><td>about $${fmt(p.price)} (list, basic set)</td></tr></table>
+  <a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">Open plan on ${esc(p.site)}</a>`;
+  $('cl').onclick=()=>$('dlg').close();
+  if(!$('dlg').open)$('dlg').showModal();
+  try{history.replaceState(null,'','#plan-'+p.id)}catch(e){}
+}
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)open(c.dataset.id)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci=+b.dataset.i;show()}});
+$('pv').onclick=()=>{ci--;show()};$('nx').onclick=()=>{ci++;show()};
+$('big').onclick=()=>$('stage').classList.toggle('zoom');
+$('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){ci--;show()}if(e.key==='ArrowRight'){ci++;show()}});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('close',()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
+document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b){st[g.dataset.k]=b.dataset.v;render()}}));
+$('feats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;st.feats=st.feats.includes(f)?st.feats.filter(x=>x!==f):[...st.feats,f];render()});
+$('sf').oninput=e=>{st.sf=+e.target.value;render()};
+$('bs').onchange=e=>{st.bs=e.target.value;render()};
+$('sort').onchange=e=>{st.sort=e.target.value;render()};
+$('reset').onclick=()=>{st=JSON.parse(JSON.stringify(DEF));render()};
+if(matchMedia('(max-width:860px)').matches)$('fd').open=false;
+render();
+const h=location.hash.match(/^#plan-(.+)$/);if(h)open(decodeURIComponent(h[1]));
+}
+</script>
+
+</body>
+</html>
